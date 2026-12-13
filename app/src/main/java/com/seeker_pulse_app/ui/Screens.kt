@@ -519,7 +519,17 @@ fun WalletScreen(
                     }
                 }
                 Spacer(Modifier.height(10.dp))
-                GradientButton("Sign message to verify", Modifier.fillMaxWidth()) { onSign() }
+                if (wallet.signed) {
+                    CardBox {
+                        Text(
+                            "✓ Wallet verified",
+                            color = Green, fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(vertical = 12.dp),
+                        )
+                    }
+                } else {
+                    GradientButton("Sign message to verify", Modifier.fillMaxWidth()) { onSign() }
+                }
             }
             if (wallet.message != null) {
                 Text(wallet.message, color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
