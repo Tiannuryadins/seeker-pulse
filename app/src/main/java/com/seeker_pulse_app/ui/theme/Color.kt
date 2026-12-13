@@ -1,0 +1,15 @@
+package com.seeker_pulse_app.ui.theme
+
+import androidx.compose.ui.graphics.Color
+
+val Bg = Color(0xFF0B0E14)
+val Card = Color(0xFF12161F)
+val CardBorder = Color(0xFF1E2431)
+val Ink = Color(0xFFE8ECF4)
+val Muted = Color(0xFF8B94A7)
+val Faint = Color(0xFF5F6A80)
+val Green = Color(0xFF14F195)
+val Purple = Color(0xFF9945FF)
+val Red = Color(0xFFFF5C7A)
+val Amber = Color(0xFFF5C542)
+val DarkOnAccent = Color(0xFF06130C)
