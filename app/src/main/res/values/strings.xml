@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Seeker Pulse</string>
+    <string name="widget_description">SOL price and 24h move from CoinGecko</string>
+</resources>
