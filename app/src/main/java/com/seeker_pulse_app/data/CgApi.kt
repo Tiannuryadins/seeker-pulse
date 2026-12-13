@@ -23,7 +23,7 @@ object CgApi {
 
     // Set to the deployed proxy origin, e.g. "https://seeker-pulse-proxy.<account>.workers.dev".
     // Overridable in-app (Seeker tab) and stored in SharedPreferences.
-    const val DEFAULT_PROXY_BASE = ""
+    const val DEFAULT_PROXY_BASE = "https://seeker-pulse-cg.tian-nuryadin.workers.dev"
 
     private const val PUBLIC_BASE = "https://api.coingecko.com/api/v3"
 

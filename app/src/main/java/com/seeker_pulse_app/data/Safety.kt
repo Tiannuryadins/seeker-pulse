@@ -103,10 +103,11 @@ object Safety {
     }
 
     /** Quick badge score for list rows from partial fields. */
-    fun quickScore(liquidityUsd: Double?, poolAgeDays: Double?, volume24hUsd: Double?): Int {
+    fun quickScore(liquidityUsd: Double?, poolAgeDays: Double?, volume24hUsd: Double?, marketCapUsd: Double? = null): Int {
         var s = 30.0
-        if (liquidityUsd != null && liquidityUsd > 0) {
-            s += (ln(liquidityUsd) - ln(1_000.0)).coerceIn(0.0, 9.0) * 4.5
+        val liq = liquidityUsd ?: marketCapUsd?.let { it / 20.0 }
+        if (liq != null && liq > 0) {
+            s += (ln(liq) - ln(1_000.0)).coerceIn(0.0, 9.0) * 4.5
         }
         if (poolAgeDays != null) {
             s += when {
@@ -117,8 +118,8 @@ object Safety {
                 else -> 0.0
             }
         }
-        if (volume24hUsd != null && liquidityUsd != null && liquidityUsd > 0) {
-            val ratio = volume24hUsd / liquidityUsd
+        if (volume24hUsd != null && liq != null && liq > 0) {
+            val ratio = volume24hUsd / liq
             if (ratio in 0.05..3.0) s += 6.0
         }
         return s.roundToInt().coerceIn(1, 99)
