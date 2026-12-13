@@ -10,6 +10,8 @@ const ALLOW = [
   /^coins\/[a-z0-9-]+$/,
   /^coins\/[a-z0-9-]+\/market_chart$/,
   /^search\/trending$/,
+  /^onchain\/search\/pools$/,
+  /^onchain\/search\/pools$/,
   /^onchain\/networks\/solana\/trending_pools$/,
   /^onchain\/networks\/solana\/tokens\/[1-9A-HJ-NP-Za-km-z]{32,44}$/,
   /^onchain\/networks\/solana\/tokens\/[1-9A-HJ-NP-Za-km-z]{32,44}\/info$/,
