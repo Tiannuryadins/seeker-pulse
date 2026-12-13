@@ -66,6 +66,7 @@ import com.seeker_pulse_app.ui.theme.Ink
 import com.seeker_pulse_app.ui.theme.Muted
 import com.seeker_pulse_app.ui.theme.Purple
 import com.seeker_pulse_app.ui.theme.Red
+import coil.compose.AsyncImage
 import com.solanamobile.seekerconnect.compose.SeekerConnectButton
 import kotlin.math.abs
 
@@ -143,13 +144,20 @@ private val avatarColors = listOf(
 )
 
 @Composable
-fun Avatar(symbol: String) {
+fun Avatar(symbol: String, imageUrl: String? = null) {
     val color = avatarColors[abs(symbol.hashCode()) % avatarColors.size]
     Box(
         Modifier.size(38.dp).clip(CircleShape).background(color),
         contentAlignment = Alignment.Center,
     ) {
         Text(symbol.take(1).uppercase(), color = Bg, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+        if (!imageUrl.isNullOrBlank()) {
+            AsyncImage(
+                model = imageUrl,
+                contentDescription = symbol,
+                modifier = Modifier.fillMaxSize().clip(CircleShape),
+            )
+        }
     }
 }
 
@@ -175,7 +183,7 @@ fun TokenRowView(row: TokenRow, onClick: () -> Unit) {
         Modifier.fillMaxWidth().clickable { onClick() }.padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Avatar(row.symbol)
+        Avatar(row.symbol, row.imageUrl)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -595,7 +603,7 @@ fun WalletScreen(
                             Modifier.fillMaxWidth().padding(vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Avatar(h.symbol)
+                            Avatar(h.symbol, h.imageUrl)
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(h.name, color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
@@ -698,7 +706,7 @@ fun TokenDetailSheet(
         LazyColumn(Modifier.padding(horizontal = 18.dp).padding(bottom = 30.dp)) {
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Avatar(detail.symbol)
+                    Avatar(detail.symbol, detail.imageUrl)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
