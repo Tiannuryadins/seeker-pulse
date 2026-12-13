@@ -34,6 +34,7 @@ data class WalletUiState(
     val address: String? = null,
     val isLoading: Boolean = false,
     val message: String? = null,
+    val signed: Boolean = false,
 )
 
 data class PulseState(
@@ -88,7 +89,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         seekerConnect.authorization
             .onEach { authorization ->
                 val addr = authorization?.accounts?.firstOrNull()?.address
-                _walletState.update { it.copy(address = addr) }
+                _walletState.update {
+                    it.copy(address = addr, signed = if (addr == null) false else it.signed)
+                }
                 if (addr != null) loadWallet(addr)
             }
             .launchIn(viewModelScope)
@@ -259,6 +262,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     )
                 ).signature
             }
+            _walletState.update { it.copy(signed = true) }
             "Signed ✓ ${Base58.encodeToString(signature).take(16)}…"
         }
     }
