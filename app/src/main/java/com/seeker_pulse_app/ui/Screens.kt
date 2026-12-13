@@ -295,17 +295,23 @@ fun PulseScreen(
                 Text(state.error, color = Amber, fontSize = 12.sp, modifier = Modifier.padding(top = 10.dp))
                 TextButton(onClick = onRefresh) { Text("Retry", color = Green) }
             }
-            SectionTitle("Scan before you buy", "paste mint address")
+            SectionTitle("Scan before you buy", "search name or paste mint")
             Row(verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(
                     value = scanInput, onValueChange = { scanInput = it },
-                    placeholder = { Text("Paste token mint address…", color = Faint, fontSize = 13.sp) },
+                    placeholder = { Text("Search BONK, JUP… or paste mint", color = Faint, fontSize = 13.sp) },
                     singleLine = true,
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(12.dp),
                 )
                 Spacer(Modifier.width(10.dp))
-                GradientButton("Scan") { onScan(scanInput) }
+                GradientButton(if (state.searching) "…" else "Search") { onScan(scanInput) }
+            }
+            if (state.searchResults.isNotEmpty()) {
+                Spacer(Modifier.height(10.dp))
+                CardBox {
+                    state.searchResults.forEach { row -> TokenRowView(row) { onToken(row) } }
+                }
             }
             SectionTitle("Trending on Solana", "CoinGecko onchain")
         }
