@@ -47,6 +47,7 @@ data class Holding(
     val valueUsd: Double,
     val change24h: Double? = null,
     val mint: String? = null,
+    val imageUrl: String? = null,
 )
 
 data class WalletSummary(

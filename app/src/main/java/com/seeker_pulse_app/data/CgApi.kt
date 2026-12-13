@@ -279,6 +279,7 @@ object CgApi {
                     amount = amount,
                     valueUsd = value,
                     mint = attr.optString("address").ifBlank { null },
+                    imageUrl = attr.optString("image_url").ifBlank { null },
                 )
             )
         }
