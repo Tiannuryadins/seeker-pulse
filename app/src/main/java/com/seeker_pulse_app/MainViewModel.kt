@@ -46,6 +46,8 @@ data class PulseState(
     val alerts: List<PriceAlert> = emptyList(),
     val detail: TokenDetail? = null,
     val detailLoading: Boolean = false,
+    val searchResults: List<TokenRow> = emptyList(),
+    val searching: Boolean = false,
     val wallet: WalletSummary? = null,
     val walletLoading: Boolean = false,
     val watchAddress: String? = null,
@@ -145,11 +147,27 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun scanMint(raw: String) {
-        val mint = raw.trim()
-        if (mint.length < 32) {
-            _pulse.update { it.copy(error = "Paste a full Solana mint address (32+ characters).") }
+        val input = raw.trim()
+        if (input.isBlank()) return
+        // Full mint address -> scan directly. Anything else -> name search.
+        val isMint = input.length >= 32 &&
+            input.all { it in "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz" }
+        if (!isMint) {
+            viewModelScope.launch {
+                _pulse.update { it.copy(searching = true, error = null) }
+                val results = CgApi.searchTokens(input)
+                _pulse.update {
+                    it.copy(
+                        searching = false,
+                        searchResults = results,
+                        error = if (results.isEmpty())
+                            "No Solana token found for \"$input\"." else null,
+                    )
+                }
+            }
             return
         }
+        val mint = input
         viewModelScope.launch {
             _pulse.update { it.copy(detailLoading = true, error = null) }
             val detail = CgApi.tokenByMint(mint)
@@ -217,7 +235,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     walletLoading = false,
                     wallet = summary ?: it.wallet,
                     error = if (summary == null)
-                        "Wallet data needs the CoinGecko proxy (onchain API). Set it in the Seeker tab."
+                        "Wallet holdings could not load yet. Pull Retry to try again."
                     else it.error,
                 )
             }
