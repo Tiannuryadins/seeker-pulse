@@ -17,6 +17,7 @@ import com.solanamobile.seekerconnect.DappIdentity
 import com.solanamobile.seekerconnect.SeekerConnect
 import com.solanamobile.seekerconnect.SeekerConnectConfig
 import com.solanamobile.seekerconnect.SeekerConnectException
+import com.solanamobile.seekerconnect.SeekerSignInPayload
 import com.solanamobile.seekerconnect.android.MwaSeekerLink
 import com.solanamobile.seekerconnect.android.SharedPreferencesAuthorizationCache
 import com.solanamobile.seekerconnect.compose.SeekerConnectDialogState
@@ -238,9 +239,26 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun signMessage(host: ComponentActivity, message: String) = host.lifecycleScope.launch {
         perform {
             val address = checkNotNull(_walletState.value.address)
-            val signature = seekerConnect.signMessages(
-                host, listOf(address), listOf(message.encodeToByteArray())
-            ).single()
+            // Some wallets (Phantom on Android) decline plain signMessages
+            // over MWA; fall back to Sign In With Solana, which they accept.
+            val signature = try {
+                seekerConnect.signMessages(
+                    host, listOf(address), listOf(message.encodeToByteArray())
+                ).single()
+            } catch (e: SeekerConnectException) {
+                seekerConnect.signIn(
+                    host,
+                    SeekerSignInPayload(
+                        domain = "tiannuryadins.github.io",
+                        address = address,
+                        statement = message,
+                        uri = "https://tiannuryadins.github.io/seeker-pulse-preview",
+                        version = "1",
+                        chainId = "solana:mainnet",
+                        nonce = UUID.randomUUID().toString().replace("-", "").take(16),
+                    )
+                ).signature
+            }
             "Signed ✓ ${Base58.encodeToString(signature).take(16)}…"
         }
     }
