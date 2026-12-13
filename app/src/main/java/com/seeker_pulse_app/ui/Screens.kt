@@ -193,7 +193,7 @@ fun TokenRowView(row: TokenRow, onClick: () -> Unit) {
                     modifier = Modifier.weight(1f, fill = false),
                 )
                 Spacer(Modifier.width(6.dp))
-                ScoreBadge(Safety.quickScore(row.liquidityUsd, row.poolAgeDays, row.volume24hUsd))
+                ScoreBadge(Safety.quickScore(row.liquidityUsd, row.poolAgeDays, row.volume24hUsd, row.marketCapUsd))
             }
             Text("${row.symbol} · Solana", color = Muted, fontSize = 11.sp)
         }
