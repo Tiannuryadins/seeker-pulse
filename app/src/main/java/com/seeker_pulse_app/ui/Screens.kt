@@ -132,8 +132,8 @@ fun SectionTitle(title: String, hint: String? = null) {
 @Composable
 fun CardBox(content: @Composable () -> Unit) {
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Card)
-            .border(1.dp, CardBorder, RoundedCornerShape(16.dp))
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Card)
+            .border(1.dp, CardBorder, RoundedCornerShape(20.dp))
             .padding(horizontal = 14.dp, vertical = 6.dp)
     ) { content() }
 }
@@ -257,9 +257,9 @@ fun PulseScreen(
         item {
             val hero = state.hero
             Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
                     .background(Brush.linearGradient(listOf(Color(0xFF17102B), Color(0xFF0D1F1A))))
-                    .border(1.dp, Color(0xFF232838), RoundedCornerShape(18.dp))
+                    .border(1.dp, Color(0xFF34343A), RoundedCornerShape(24.dp))
                     .padding(16.dp)
             ) {
                 Text("SOLANA · SOL", color = Muted, fontSize = 11.sp, letterSpacing = 1.2.sp)
@@ -273,7 +273,7 @@ fun PulseScreen(
                     Row(verticalAlignment = Alignment.Bottom) {
                         Text(
                             Safety.fmtUsd(hero.priceUsd), color = Ink,
-                            fontWeight = FontWeight.ExtraBold, fontSize = 34.sp,
+                            fontWeight = FontWeight.ExtraBold, fontSize = 42.sp,
                         )
                         Spacer(Modifier.width(10.dp))
                         Text(
@@ -539,9 +539,9 @@ fun WalletScreen(
         item {
             val summary = state.wallet
             Column(
-                Modifier.fillMaxWidth().padding(top = 16.dp).clip(RoundedCornerShape(18.dp))
+                Modifier.fillMaxWidth().padding(top = 16.dp).clip(RoundedCornerShape(24.dp))
                     .background(Brush.linearGradient(listOf(Color(0xFF17102B), Color(0xFF0D1F1A))))
-                    .border(1.dp, Color(0xFF232838), RoundedCornerShape(18.dp))
+                    .border(1.dp, Color(0xFF34343A), RoundedCornerShape(24.dp))
                     .padding(16.dp)
             ) {
                 val addr = summary?.address ?: state.watchAddress ?: wallet.address
@@ -763,8 +763,8 @@ fun TokenDetailSheet(
                 }
                 Spacer(Modifier.height(12.dp))
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Card)
-                        .border(1.dp, CardBorder, RoundedCornerShape(16.dp)).padding(14.dp),
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Card)
+                        .border(1.dp, CardBorder, RoundedCornerShape(20.dp)).padding(14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     ScoreRing(safety.score)
@@ -835,7 +835,7 @@ fun ScoreRing(score: Int) {
     Box(Modifier.size(74.dp), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             drawArc(
-                color = Color(0xFF232838), startAngle = -90f, sweepAngle = 360f,
+                color = Color(0xFF34343A), startAngle = -90f, sweepAngle = 360f,
                 useCenter = false, style = Stroke(width = 10f, cap = StrokeCap.Round),
             )
             drawArc(
