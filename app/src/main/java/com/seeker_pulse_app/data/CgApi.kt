@@ -136,6 +136,62 @@ object CgApi {
         return rows
     }
 
+    // ---- Search tokens by name/symbol (e.g. BONK) -----------------------
+    suspend fun searchTokens(query: String): List<TokenRow> {
+        val body = get(
+            "onchain/search/pools?query=${enc(query)}&network=solana&include=base_token"
+        ) ?: return emptyList()
+        val root = JSONObject(body)
+        val included = root.optJSONArray("included")
+        val tokens = mutableMapOf<String, JSONObject>()
+        if (included != null) {
+            for (i in 0 until included.length()) {
+                val item = included.optJSONObject(i) ?: continue
+                tokens[item.optString("id")] = item.optJSONObject("attributes") ?: JSONObject()
+            }
+        }
+        val data = root.optJSONArray("data") ?: return emptyList()
+        val byMint = linkedMapOf<String, TokenRow>()
+        for (i in 0 until data.length()) {
+            val pool = data.optJSONObject(i) ?: continue
+            val attr = pool.optJSONObject("attributes") ?: continue
+            val baseId = pool.optJSONObject("relationships")
+                ?.optJSONObject("base_token")?.optJSONObject("data")?.optString("id")
+            val tok = baseId?.let { tokens[it] }
+            val mint = tok?.optString("address")?.ifBlank { null }
+                ?: baseId?.substringAfter("_") ?: continue
+            val created = attr.optString("pool_created_at")
+            val ageDays = try {
+                if (created.isBlank()) null
+                else (Instant.now().epochSecond - Instant.parse(created).epochSecond) / 86400.0
+            } catch (_: Exception) { null }
+            val row = TokenRow(
+                name = tok?.optString("name")?.ifBlank { null }
+                    ?: attr.optString("name").substringBefore(" /").trim(),
+                symbol = (tok?.optString("symbol")?.ifBlank { null }
+                    ?: attr.optString("name").substringBefore(" /").trim()).uppercase(),
+                mint = mint,
+                priceUsd = attr.optString("base_token_price_usd").toDoubleOrNull() ?: 0.0,
+                change24h = attr.optJSONObject("price_change_percentage")
+                    ?.optString("h24")?.toDoubleOrNull(),
+                liquidityUsd = attr.optString("reserve_in_usd").toDoubleOrNull(),
+                volume24hUsd = attr.optJSONObject("volume_usd")
+                    ?.optString("h24")?.toDoubleOrNull(),
+                marketCapUsd = attr.optString("market_cap_usd").toDoubleOrNull()
+                    ?: attr.optString("fdv_usd").toDoubleOrNull(),
+                poolAgeDays = ageDays,
+                imageUrl = tok?.optString("image_url")?.ifBlank { null },
+            )
+            val existing = byMint[mint]
+            if (existing == null ||
+                (row.liquidityUsd ?: 0.0) > (existing.liquidityUsd ?: 0.0)
+            ) byMint[mint] = row
+        }
+        return byMint.values
+            .sortedByDescending { it.liquidityUsd ?: 0.0 }
+            .take(10)
+    }
+
     // ---- Solana ecosystem markets (top gainers source) ------------------
     suspend fun solanaMarkets(perPage: Int = 30): List<TokenRow> {
         val body = get(
