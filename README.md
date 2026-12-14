@@ -15,6 +15,12 @@ Install on any Android phone (allow "install unknown apps" for your browser),
 open the app, tap **Connect wallet** in the Wallet tab, approve in your
 wallet app (Phantom / Solflare / Fake Wallet), then **Sign message to verify**.
 
+## Screenshots
+
+| Pulse + token search | Token safety detail |
+| --- | --- |
+| ![Pulse tab with SOL hero and BONK search results](docs/screenshot-pulse.jpg) | ![BONK safety detail: score 78, mint/freeze authority revoked](docs/screenshot-token-detail.jpg) |
+
 ## What it does
 
 - **Pulse** — live SOL price, 24h move, market cap, volume and a market-mood
@@ -60,7 +66,7 @@ secret, with an allowlist of the read endpoints above. If the proxy is
 unreachable, the app falls back to CoinGecko's public keyless endpoints for
 basic prices so the UI still shows live numbers.
 
-## Solana Mobile
+## How Solana is used
 
 - Started from the official template:
   `npx solana-mobile@latest create seeker-pulse-app -t kotlin-compose-minimal`
