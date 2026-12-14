@@ -456,6 +456,7 @@ fun AlertFormDialog(onDismiss: () -> Unit, onSave: (String, Double, Boolean) -> 
     var symbol by remember { mutableStateOf("SOL") }
     var target by remember { mutableStateOf("") }
     var above by remember { mutableStateOf(true) }
+    var formError by remember { mutableStateOf<String?>(null) }
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = Card,
@@ -479,11 +480,17 @@ fun AlertFormDialog(onDismiss: () -> Unit, onSave: (String, Double, Boolean) -> 
                     "Known symbols map to CoinGecko coin ids; others need a mint via token detail.",
                     color = Faint, fontSize = 11.sp,
                 )
+                formError?.let { Text(it, color = Amber, fontSize = 12.sp) }
             }
         },
         confirmButton = {
             TextButton(onClick = {
-                target.toDoubleOrNull()?.let { onSave(symbol.trim(), it, above) }
+                val t = target.trim().replace(",", ".").toDoubleOrNull()
+                when {
+                    symbol.isBlank() -> formError = "Enter a symbol first (e.g. SOL)."
+                    t == null || t <= 0 -> formError = "Enter a target price above 0, e.g. 60 or 0.00002."
+                    else -> onSave(symbol.trim(), t, above)
+                }
             }) { Text("Save alert", color = Green) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = Muted) } },
@@ -550,6 +557,9 @@ fun WalletScreen(
                 )
                 Spacer(Modifier.width(10.dp))
                 OutlinedButton(onClick = { onWatch(watchInput) }) { Text("Watch", color = Ink) }
+            }
+            if (state.error != null) {
+                Text(state.error, color = Amber, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
             }
         }
         item {
@@ -645,6 +655,7 @@ fun WalletScreen(
 @Composable
 fun SeekerScreen(proxyBase: String, onSaveProxy: (String) -> Unit) {
     var proxyInput by remember(proxyBase) { mutableStateOf(proxyBase) }
+    var savedNote by remember { mutableStateOf<String?>(null) }
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         item {
             SectionTitle("Seeker")
@@ -669,7 +680,15 @@ fun SeekerScreen(proxyBase: String, onSaveProxy: (String) -> Unit) {
                         shape = RoundedCornerShape(12.dp),
                     )
                     Spacer(Modifier.height(10.dp))
-                    GradientButton("Save proxy", Modifier.fillMaxWidth()) { onSaveProxy(proxyInput) }
+                    GradientButton("Save proxy", Modifier.fillMaxWidth()) {
+                        onSaveProxy(proxyInput)
+                        savedNote = if (proxyInput.isBlank())
+                            "Saved. Using public keyless endpoints (basic prices only)."
+                        else "Saved. Refreshing data through this proxy…"
+                    }
+                    savedNote?.let {
+                        Text(it, color = Green, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
+                    }
                 }
             }
             SectionTitle("About")
