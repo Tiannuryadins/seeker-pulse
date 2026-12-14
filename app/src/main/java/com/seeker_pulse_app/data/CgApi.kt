@@ -188,7 +188,12 @@ object CgApi {
             ) byMint[mint] = row
         }
         return byMint.values
-            .sortedByDescending { it.liquidityUsd ?: 0.0 }
+            .sortedWith(
+                compareByDescending<TokenRow> {
+                    it.symbol.equals(query.trim(), true) || it.name.equals(query.trim(), true)
+                }.thenByDescending { it.marketCapUsd ?: 0.0 }
+                    .thenByDescending { it.liquidityUsd ?: 0.0 }
+            )
             .take(10)
     }
 
@@ -299,6 +304,39 @@ object CgApi {
                         attr.optString("freeze_authority").isBlank()
                 }
             }
+        }
+
+        // Ground truth for authorities: the mint account on Solana RPC.
+        // (CoinGecko info fields can report stale authority values.)
+        try {
+            val rpc = withContext(Dispatchers.IO) {
+                val conn = (URL("https://api.mainnet-beta.solana.com")
+                    .openConnection() as HttpURLConnection).apply {
+                    requestMethod = "POST"
+                    connectTimeout = 10_000
+                    readTimeout = 10_000
+                    doOutput = true
+                    setRequestProperty("Content-Type", "application/json")
+                }
+                val payload = """{"jsonrpc":"2.0","id":1,"method":"getAccountInfo",""" +
+                    """"params":["$mint",{"encoding":"jsonParsed"}]}"""
+                conn.outputStream.use { it.write(payload.toByteArray()) }
+                if (conn.responseCode in 200..299)
+                    conn.inputStream.bufferedReader().use { it.readText() } else null
+            }
+            if (rpc != null) {
+                val info = JSONObject(rpc).optJSONObject("result")
+                    ?.optJSONObject("value")?.optJSONObject("data")
+                    ?.optJSONObject("parsed")?.optJSONObject("info")
+                if (info != null) {
+                    if (info.has("mintAuthority"))
+                        mintRevoked = info.isNull("mintAuthority")
+                    if (info.has("freezeAuthority"))
+                        freezeRevoked = info.isNull("freezeAuthority")
+                }
+            }
+        } catch (_: Exception) {
+            // keep CoinGecko-derived values
         }
 
         return TokenDetail(
