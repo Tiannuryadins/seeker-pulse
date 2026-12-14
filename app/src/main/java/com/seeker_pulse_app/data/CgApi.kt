@@ -191,7 +191,9 @@ object CgApi {
             .sortedWith(
                 compareByDescending<TokenRow> {
                     it.symbol.equals(query.trim(), true) || it.name.equals(query.trim(), true)
-                }.thenByDescending { it.marketCapUsd ?: 0.0 }
+                }.thenByDescending { !it.imageUrl.isNullOrBlank() }
+                    .thenByDescending { it.volume24hUsd ?: 0.0 }
+                    .thenByDescending { it.marketCapUsd ?: 0.0 }
                     .thenByDescending { it.liquidityUsd ?: 0.0 }
             )
             .take(10)
