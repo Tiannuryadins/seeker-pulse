@@ -135,12 +135,13 @@ fun AppRoot(viewModel: MainViewModel, activity: ComponentActivity) {
                         priceUsd = detail.priceUsd ?: 0.0, change24h = detail.change24h,
                         liquidityUsd = detail.liquidityUsd, poolAgeDays = detail.poolAgeDays,
                         volume24hUsd = detail.volume24hUsd, marketCapUsd = detail.marketCapUsd,
+                        imageUrl = detail.imageUrl,
                     )
                 )
             },
             onAlert = {
                 val price = detail.priceUsd ?: 0.0
-                viewModel.addAlert(
+                if (price > 0) viewModel.addAlert(
                     detail.symbol, KNOWN_COIN_IDS[detail.symbol],
                     detail.mint.takeIf { it.length >= 32 },
                     above = true, target = price * 1.1,
