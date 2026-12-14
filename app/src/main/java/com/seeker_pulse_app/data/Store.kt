@@ -30,6 +30,9 @@ class Store(context: Context) {
                 change24h = if (o.isNull("change")) null else o.optDouble("change"),
                 liquidityUsd = if (o.isNull("liq")) null else o.optDouble("liq"),
                 poolAgeDays = if (o.isNull("age")) null else o.optDouble("age"),
+                volume24hUsd = if (o.isNull("vol")) null else o.optDouble("vol"),
+                marketCapUsd = if (o.isNull("mcap")) null else o.optDouble("mcap"),
+                imageUrl = o.optString("image").ifBlank { null },
             )
         }
     }
@@ -44,6 +47,9 @@ class Store(context: Context) {
                 put("change", r.change24h ?: JSONObject.NULL)
                 put("liq", r.liquidityUsd ?: JSONObject.NULL)
                 put("age", r.poolAgeDays ?: JSONObject.NULL)
+                put("vol", r.volume24hUsd ?: JSONObject.NULL)
+                put("mcap", r.marketCapUsd ?: JSONObject.NULL)
+                put("image", r.imageUrl ?: "")
             })
         }
         prefs.edit().putString("watchlist", arr.toString()).apply()

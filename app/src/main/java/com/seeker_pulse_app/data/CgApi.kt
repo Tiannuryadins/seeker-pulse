@@ -353,44 +353,53 @@ object CgApi {
     }
 
     // ---- Wallet holdings + PnL (CoinGecko onchain wallet API) -----------
+    // Correct endpoints (docs.coingecko.com/reference/wallet-token-balances,
+    // wallet-pnl): GET onchain/wallets/{address}/balances?networks=solana and
+    // GET onchain/wallets/{address}/pnl?networks=solana. The old
+    // onchain/networks/solana/wallets/{address}/tokens|pnl paths 404.
     suspend fun walletSummary(address: String): WalletSummary? {
-        val body = get("onchain/networks/solana/wallets/${enc(address)}/tokens") ?: return null
-        val root = JSONObject(body)
-        val data = root.optJSONArray("data") ?: return null
+        val body = get("onchain/wallets/${enc(address)}/balances?networks=solana&value_usd_min=0.01")
+            ?: return null
+        val attr = JSONObject(body).optJSONObject("data")?.optJSONObject("attributes")
+            ?: return null
+        val balances = attr.optJSONArray("balances")
         val holdings = mutableListOf<Holding>()
-        var total = 0.0
-        for (i in 0 until data.length()) {
-            val item = data.optJSONObject(i) ?: continue
-            val attr = item.optJSONObject("attributes") ?: continue
-            val amount = attr.optString("amount").toDoubleOrNull()
-                ?: attr.optString("balance").toDoubleOrNull() ?: 0.0
-            val price = attr.optString("price_usd").toDoubleOrNull() ?: 0.0
-            val value = attr.optString("value_usd").toDoubleOrNull() ?: amount * price
-            if (value < 0.01 && amount == 0.0) continue
-            total += value
-            holdings.add(
-                Holding(
-                    name = attr.optString("name").ifBlank { "Token" },
-                    symbol = attr.optString("symbol").ifBlank { "?" }.uppercase(),
-                    amount = amount,
-                    valueUsd = value,
-                    mint = attr.optString("address").ifBlank { null },
-                    imageUrl = attr.optString("image_url").ifBlank { null },
+        if (balances != null) {
+            for (i in 0 until balances.length()) {
+                val b = balances.optJSONObject(i) ?: continue
+                val decimals = b.optInt("decimals", 0)
+                val amount = b.optString("balance").toDoubleOrNull()
+                    ?: b.optString("balance_raw").toDoubleOrNull()
+                        ?.let { it / Math.pow(10.0, decimals.toDouble()) }
+                    ?: 0.0
+                val price = b.optString("price_usd").toDoubleOrNull() ?: 0.0
+                val value = b.optString("value_usd").toDoubleOrNull() ?: amount * price
+                if (amount == 0.0 && value < 0.01) continue
+                holdings.add(
+                    Holding(
+                        name = b.optString("name").ifBlank { "Token" },
+                        symbol = b.optString("symbol").ifBlank { "?" }.uppercase(),
+                        amount = amount,
+                        valueUsd = value,
+                        change24h = b.optString("h24_price_change_percentage").toDoubleOrNull(),
+                        mint = b.optString("address").ifBlank { null },
+                        imageUrl = b.optString("image_url").ifBlank { null },
+                    )
                 )
-            )
+            }
         }
         holdings.sortByDescending { it.valueUsd }
+        val total = attr.optString("total_value_usd").toDoubleOrNull()
+            ?: holdings.sumOf { it.valueUsd }
 
         var realized: Double? = null
         var unrealized: Double? = null
-        val pnlBody = get("onchain/networks/solana/wallets/${enc(address)}/pnl")
+        val pnlBody = get("onchain/wallets/${enc(address)}/pnl?networks=solana")
         if (pnlBody != null) {
-            val attr = JSONObject(pnlBody).optJSONObject("data")?.optJSONObject("attributes")
-            if (attr != null) {
-                realized = attr.optString("realized_pnl_usd").toDoubleOrNull()
-                    ?: attr.optJSONObject("realized_pnl")?.optString("usd")?.toDoubleOrNull()
-                unrealized = attr.optString("unrealized_pnl_usd").toDoubleOrNull()
-                    ?: attr.optJSONObject("unrealized_pnl")?.optString("usd")?.toDoubleOrNull()
+            val pa = JSONObject(pnlBody).optJSONObject("data")?.optJSONObject("attributes")
+            if (pa != null) {
+                realized = pa.optString("total_realized_pnl_usd").toDoubleOrNull()
+                unrealized = pa.optString("total_unrealized_pnl_usd").toDoubleOrNull()
             }
         }
         return WalletSummary(address, total, realized, unrealized, holdings)
