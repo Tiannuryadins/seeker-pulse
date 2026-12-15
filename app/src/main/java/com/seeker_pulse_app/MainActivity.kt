@@ -127,6 +127,7 @@ fun AppRoot(viewModel: MainViewModel, activity: ComponentActivity) {
         TokenDetailSheet(
             detail = detail,
             watched = watched,
+            walletSigned = wallet.signed,
             onDismiss = { viewModel.closeDetail() },
             onToggleWatch = {
                 viewModel.toggleWatch(
