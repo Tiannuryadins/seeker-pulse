@@ -130,13 +130,15 @@ object Safety {
 
     fun fmtUsd(v: Double?): String {
         if (v == null) return "—"
+        val loc = java.util.Locale.US
         return when {
-            v >= 1e9 -> String.format("$%.2fB", v / 1e9)
-            v >= 1e6 -> String.format("$%.2fM", v / 1e6)
-            v >= 1e3 -> String.format("$%.1fK", v / 1e3)
-            v >= 1 -> String.format("$%.2f", v)
-            v >= 0.01 -> String.format("$%.4f", v)
-            else -> String.format("$%.7f", v)
+            v == 0.0 -> "$0.00"
+            v >= 1e9 -> String.format(loc, "$%.2fB", v / 1e9)
+            v >= 1e6 -> String.format(loc, "$%.2fM", v / 1e6)
+            v >= 1e3 -> String.format(loc, "$%.1fK", v / 1e3)
+            v >= 1 -> String.format(loc, "$%.2f", v)
+            v >= 0.01 -> String.format(loc, "$%.4f", v)
+            else -> String.format(loc, "$%.7f", v)
         }
     }
 
