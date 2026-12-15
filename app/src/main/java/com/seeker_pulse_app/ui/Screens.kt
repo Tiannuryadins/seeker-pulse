@@ -44,6 +44,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -508,6 +510,8 @@ fun WalletScreen(
     onWatch: (String) -> Unit,
 ) {
     var watchInput by remember { mutableStateOf("") }
+    val clipboard = LocalClipboardManager.current
+    var copied by remember { mutableStateOf(false) }
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         item {
             SectionTitle("Wallet")
@@ -526,6 +530,13 @@ fun WalletScreen(
                                 color = Ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
                             )
                         }
+                        OutlinedButton(onClick = {
+                            clipboard.setText(AnnotatedString(wallet.address))
+                            copied = true
+                        }) {
+                            Text(if (copied) "Copied ✓" else "Copy", color = Green)
+                        }
+                        Spacer(Modifier.width(8.dp))
                         OutlinedButton(onClick = onDisconnect, enabled = !wallet.isLoading) {
                             Text("Disconnect", color = Muted)
                         }
@@ -731,6 +742,7 @@ fun InfoRow(icon: String, title: String, sub: String) {
 fun TokenDetailSheet(
     detail: TokenDetail,
     watched: Boolean,
+    walletSigned: Boolean = false,
     onDismiss: () -> Unit,
     onToggleWatch: () -> Unit,
     onAlert: () -> Unit,
@@ -836,12 +848,18 @@ fun TokenDetailSheet(
                 Spacer(Modifier.height(14.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedButton(onClick = onToggleWatch, modifier = Modifier.weight(1f)) {
-                        Text(if (watched) "★ Watching" else "★ Watch", color = Ink)
+                        Text(if (watched) "★ Watching" else "★ Watch", color = Ink, maxLines = 1)
                     }
                     OutlinedButton(onClick = onAlert, modifier = Modifier.weight(1f)) {
-                        Text("🔔 Alert", color = Ink)
+                        Text("🔔 Alert", color = Ink, maxLines = 1)
                     }
-                    GradientButton("Sign with wallet", Modifier.weight(1f)) { onSign() }
+                    if (walletSigned) {
+                        OutlinedButton(onClick = {}, modifier = Modifier.weight(1f)) {
+                            Text("✓ Verified", color = Green, maxLines = 1)
+                        }
+                    } else {
+                        GradientButton("Sign with wallet", Modifier.weight(1f)) { onSign() }
+                    }
                 }
                 Attribution("Data by CoinGecko API · Score is Seeker Pulse's own computation")
             }
